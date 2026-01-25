@@ -8,25 +8,26 @@ __pycache__/
 *.egg
 *.egg-info/
 *.log
-*.sqlite3
 
-# Environment
+# Environment / Virtual Environment
 env/
+venv/
 .venv/
-*.env
+ENV/
 .env
+*.env
 
 # Django
 *.pot
-*.pyc
-*.pyo
 db.sqlite3
+*.sqlite3
 media/
 staticfiles/
+static/
 
 # Docker
 *.dockerignore
-*.docker-compose.override.yml
+docker-compose.override.yml
 
 # IDEs
 .vscode/
@@ -37,3 +38,32 @@ staticfiles/
 # Mac/Linux system files
 .DS_Store
 *.swp
+*~
+.Thumbs.db
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# Testing
+.pytest_cache/
+.tox/
+.nox/
+
+# Build
+build/
+dist/
+*.manifest
+*.spec
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Secrets
+*.pem
+*.key
+secrets/
