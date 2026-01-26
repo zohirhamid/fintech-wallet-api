@@ -5,7 +5,10 @@ from decimal import Decimal
 from django.db.models import Q
 
 class UserManager(BaseUserManager):
-    
+    """
+    Custom manager for User model with email as the unique identifier.
+    Handles user creation with proper password hashing and field validation.
+    """
     def create_user(self, email, full_legal_name, password=None, **extra_fields):
         if not email:
             raise ValueError('Email is required')
