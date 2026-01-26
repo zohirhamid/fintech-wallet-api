@@ -66,4 +66,4 @@ celerybeat.pid
 # Secrets
 *.pem
 *.key
-secrets/
+secrets/.env

@@ -6,7 +6,9 @@ from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth import authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import RegisterSerializer, LoginSerializer
-
+import requests
+from django.conf import settings
+from apps.users.models import User
 
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
@@ -40,3 +42,51 @@ class UserProfileView(generics.ListAPIView):
             "id": user.id,
             "email": user.email,
         })
+
+class GoogleCallbackView(APIView):
+    def get(self, request):
+        error = request.query_params_get('error')
+        if error:
+            return Response({'error': error}, status=status.HTTP_400_BAD_REQUEST)
+        
+        code = request.query_params.get('code')
+        if not code:
+            return Response({'error': 'No code provided'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        response = requests.post(
+            'https://oauth2.googleapis.com/token',
+            data = {
+                'code': code,
+                'client_id': settings.GOOGLE_CLIENT_ID,
+                'client_secret': settings.GOOGLE_CLIENT_SECRET,
+                'redirect_uri': 'http://127.0.0.1:8000/api/v1/auth/google/callback/',
+                'grant_type': 'authorization_code'
+            }
+        )
+        token_data = response.json()
+        access_token = token_data.get('access_token')
+        if not access_token:
+            return Response({'error': 'Failed to get access token'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        response = requests.get(
+            'https://www.googleapis.com/oauth2/v2/userinfo',
+            headers={
+                'Authorization': f'Bearer {access_token}'
+            }
+        )
+        user_info = response.json()
+        email = user_info.get('email')
+        if not email:
+            return Response({'error': 'Failed to get user email'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        name = user_info.get('name')
+        
+        user, created = User.objects.get_or_create(
+            email=email,
+            defaults={
+                'full_legal_name': name
+            }
+        )
+
+        token = RefreshToken.for_user(user)
+        return Response({'token': str(token.access_token)})
