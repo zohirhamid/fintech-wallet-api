@@ -33,7 +33,7 @@ class LoginView(generics.GenericAPIView):
         return Response({'error': 'Invalid credentials'}, status=status.HTTP_401_UNAUTHORIZED)
 
 
-class UserProfileView(generics.ListAPIView):
+class UserProfileView(APIView):
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
@@ -45,7 +45,7 @@ class UserProfileView(generics.ListAPIView):
 
 class GoogleCallbackView(APIView):
     def get(self, request):
-        error = request.query_params_get('error')
+        error = request.query_params.get('error')
         if error:
             return Response({'error': error}, status=status.HTTP_400_BAD_REQUEST)
         
@@ -90,3 +90,16 @@ class GoogleCallbackView(APIView):
 
         token = RefreshToken.for_user(user)
         return Response({'token': str(token.access_token)})
+
+class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        try:
+            refresh_token = request.data.get('refresh')
+            if refresh_token:
+                token = RefreshToken(refresh_token)
+                token.blacklist()  # Requires 'rest_framework_simplejwt.token_blacklist' in INSTALLED_APPS
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        except Exception:
+            return Response(status=status.HTTP_400_BAD_REQUEST)

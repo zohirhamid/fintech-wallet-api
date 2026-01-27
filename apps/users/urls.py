@@ -1,7 +1,7 @@
 # apps/users/urls.py
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
-from .views import RegisterView, LoginView, UserProfileView, GoogleCallbackView
+from .views import LogoutView, RegisterView, LoginView, UserProfileView, GoogleCallbackView
 
 urlpatterns = [
     path('register/', RegisterView.as_view(), name='register'),
@@ -9,8 +9,7 @@ urlpatterns = [
     path('refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('me/', UserProfileView.as_view(), name="user_profile"),
     path('google/callback/', GoogleCallbackView.as_view(), name="google_callback"),
-    #path('logout', LogoutView.as_view()),
-    #path('refresh', RefreshView.as_view()),
+    path('logout', LogoutView.as_view(), name='logout'),
     #path('verify-email', VerifyEmailView.as_view()),
     #path('resend-verification', ResendVerificationView.as_view()),
     #path('me/kyc', KYCView.as_view()),
